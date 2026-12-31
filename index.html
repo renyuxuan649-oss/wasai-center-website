@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>瓦赛中心</title>
+  <meta name="description" content="瓦赛中心电竞观赛 App 概念设计案例" />
+  <script>
+    (function () {
+      try {
+        var params = new URLSearchParams(window.location.search);
+        var forced = params.get('view');
+        var isMobile = forced
+          ? forced === 'mobile'
+          : (window.matchMedia && window.matchMedia('(max-width: 760px)').matches) ||
+            /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+        window.location.replace(isMobile ? 'mobile.html' : 'desktop.html');
+      } catch (e) {}
+    })();
+  </script>
+  <style>
+    :root{--bg:#070812;--text:#f8f9ff;--muted:rgba(235,237,255,.68);--line:rgba(255,255,255,.13);--lime:#d7ff3f;--violet:#7c5cff}
+    *{box-sizing:border-box}body{margin:0;min-height:100svh;display:grid;place-items:center;padding:28px;color:var(--text);font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;background:radial-gradient(circle at 50% 18%,rgba(124,92,255,.34),transparent 34rem),var(--bg)}
+    .card{width:min(420px,100%);padding:34px 28px;text-align:center;border:1px solid var(--line);border-radius:32px;background:rgba(255,255,255,.07);box-shadow:0 30px 90px rgba(0,0,0,.42);backdrop-filter:blur(22px)}
+    .mark{width:58px;height:58px;margin:0 auto 20px;display:grid;place-items:center;border-radius:19px;color:var(--lime);font-weight:800;font-size:24px;background:linear-gradient(145deg,#20243d,#0b0d1a);border:1px solid rgba(215,255,63,.28);box-shadow:0 0 30px rgba(124,92,255,.28)}
+    h1{margin:0;font-size:32px;letter-spacing:-.05em}p{margin:14px 0 26px;color:var(--muted);line-height:1.75;font-size:15px}.actions{display:grid;gap:11px}a{min-height:50px;display:flex;align-items:center;justify-content:center;border-radius:999px;text-decoration:none;font-weight:800}.primary{color:#11130a;background:var(--lime)}.ghost{color:var(--text);border:1px solid var(--line);background:rgba(255,255,255,.07)}.hint{margin-top:18px;font-size:12px;color:rgba(235,237,255,.42)}
+  </style>
+</head>
+<body>
+  <main class="card">
+    <div class="mark">V</div>
+    <h1>瓦赛中心</h1>
+    <p>正在根据你的设备选择浏览版本。如果没有自动跳转，请手动进入。</p>
+    <div class="actions">
+      <a class="primary" href="mobile.html">进入移动端网站</a>
+      <a class="ghost" href="desktop.html">进入桌面端网站</a>
+    </div>
+    <div class="hint">手机默认进入移动版，电脑默认进入桌面版。</div>
+  </main>
+</body>
+</html>
