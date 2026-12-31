@@ -1,0 +1,54 @@
+name: Publish static site
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Import packaged static site
+        run: |
+          curl -L --fail -o site.zip "https://aka.doubaocdn.com/s/lcjBuw1yOV"
+          unzip -o site.zip
+          rm -f site.zip
+
+      - name: Commit imported pages
+        run: |
+          git config user.name "doubao-publisher[bot]"
+          git config user.email "publisher@users.noreply.github.com"
+          git add index.html mobile.html desktop.html
+          if ! git diff --cached --quiet; then
+            git commit -m "Publish mobile and desktop case pages"
+            git push origin HEAD:main
+          fi
+
+      - name: Setup GitHub Pages
+        uses: actions/configure-pages@v5
+        with:
+          enablement: true
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
