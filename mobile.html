@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#070812" />
+  <title>瓦赛中心｜移动端项目故事</title>
+  <meta name="description" content="瓦赛中心电竞观赛 App 概念设计移动端案例：赛程、赛前前瞻、提醒偏好、防剧透战报与社区讨论。" />
+  <link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@400;500;700;900&family=Space+Grotesk:wght@500;600;700&display=swap" />
+  <style>
+    :root {
+      --bg: #070812;
+      --bg-2: #0d1024;
+      --panel: rgba(255,255,255,.075);
+      --panel-2: rgba(255,255,255,.11);
+      --line: rgba(255,255,255,.12);
+      --text: #f8f9ff;
+      --muted: rgba(235,237,255,.70);
+      --faint: rgba(235,237,255,.44);
+      --lime: #d7ff3f;
+      --violet: #7c5cff;
+      --violet-2: #b6a2ff;
+      --blue: #62d7ff;
+      --radius-xl: 30px;
+      --radius-lg: 24px;
+      --radius-md: 18px;
+      --shadow: 0 24px 70px rgba(0,0,0,.42);
+      --font-cn: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+      --font-num: "Space Grotesk", "Bahnschrift", "DIN Alternate", var(--font-cn);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; background: #04050c; }
+    body {
+      margin: 0;
+      color: var(--text);
+      font-family: var(--font-cn);
+      background:
+        radial-gradient(circle at 50% -8%, rgba(124,92,255,.34), transparent 34rem),
+        #04050c;
+      line-height: 1.72;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,.032) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.032) 1px, transparent 1px);
+      background-size: 56px 56px;
+      mask-image: radial-gradient(circle at 50% 0%, #000 0%, transparent 72%);
+    }
+
+    a { color: inherit; text-decoration: none; }
+    img, video { display: block; max-width: 100%; }
+    button, a { -webkit-tap-highlight-color: transparent; }
+
+    .progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 3px;
+      width: 0;
+      z-index: 120;
+      background: linear-gradient(90deg, var(--violet), var(--lime));
+      box-shadow: 0 0 16px rgba(215,255,63,.5);
+    }
+
+    .column {
+      position: relative;
+      z-index: 1;
+      width: min(100%, 480px);
+      margin: 0 auto;
+      min-height: 100svh;
+      background:
+        radial-gradient(circle at 88% 4%, rgba(124,92,255,.22), transparent 22rem),
+        radial-gradient(circle at 0% 28%, rgba(98,215,255,.09), transparent 18rem),
+        linear-gradient(180deg, rgba(9,11,24,.72), rgba(7,8,18,.96) 34%, rgba(7,8,18,.98));
+      border-inline: 1px solid rgba(255,255,255,.07);
+      box-shadow: 0 0 90px rgba(0,0,0,.45);
+      padding-bottom: calc(104px + env(safe-area-inset-bottom));
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: calc(12px + env(safe-area-inset-top)) 18px 12px;
+      background: rgba(7,8,18,.72);
+      border-bottom: 1px solid rgba(255,255,255,.08);
+      backdrop-filter: blur(22px) saturate(1.35);
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      font-weight: 900;
+      letter-spacing: -.02em;
+      font-size: 16px;
+    }
+
+    .brand-mark {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      font-family: var(--font-num);
+      color: var(--lime);
+      background:
+        radial-gradient(circle at 30% 20%, rgba(255,255,255,.26), transparent 32%),
+        linear-gradient(145deg, #20243d, #0b0d1a);
+      border: 1px solid rgba(215,255,63,.28);
+      box-shadow: inset 0 0 16px rgba(124,92,255,.26), 0 0 18px rgba(124,92,255,.18);
+    }
+
+    .top-cta {
+      min-height: 38px;
+      display: inline-flex;
+      align-items: center;
+      padding: 0 14px;
+      border-radius: 999px;
+      color: #11130a;
+      background: var(--lime);
+      font-size: 13px;
+      font-weight: 900;
+      box-shadow: 0 8px 24px rgba(215,255,63,.2);
+    }
+
+    main { padding: 0 18px; }
+
+    section { padding: 58px 0 0; }
+
+    .eyebrow {
+      margin: 0 0 13px;
+      text-align: center;
+      color: var(--lime);
+      font-family: var(--font-num);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .18em;
+      text-transform: uppercase;
+    }
+
+    h1, h2, h3, h4 { text-wrap: balance; }
+
+    .hero {
+      padding-top: 42px;
+      text-align: center;
+    }
+
+    .hero h1 {
+      margin: 0;
+      font-size: clamp(38px, 10.6vw, 48px);
+      line-height: 1.04;
+      letter-spacing: -.065em;
+      font-weight: 900;
+    }
+
+    .grad {
+      background: linear-gradient(100deg, #fff 0%, #ddd7ff 38%, var(--violet-2) 68%, var(--lime) 116%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .hero-desc {
+      margin: 20px auto 0;
+      max-width: 390px;
+      color: var(--muted);
+      font-size: 15.5px;
+      line-height: 1.82;
+    }
+
+    .hero-actions {
+      display: grid;
+      gap: 11px;
+      margin-top: 26px;
+    }
+
+    .btn {
+      min-height: 52px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border-radius: 999px;
+      font-weight: 900;
+      font-size: 15px;
+      transition: transform .2s ease;
+    }
+
+    .btn:active { transform: scale(.985); }
+
+    .btn-primary {
+      color: #11130a;
+      background: var(--lime);
+      box-shadow: 0 14px 34px rgba(215,255,63,.22);
+    }
+
+    .btn-ghost {
+      color: var(--text);
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,.07);
+      backdrop-filter: blur(16px);
+    }
+
+    .meta-scroll {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      margin: 22px -18px 0;
+      padding: 2px 18px 6px;
+      scrollbar-width: none;
+    }
+    .meta-scroll::-webkit-scrollbar { display: none; }
+
+    .pill {
+      flex: 0 0 auto;
+      padding: 8px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,.1);
+      background: rgba(255,255,255,.045);
+      color: var(--faint);
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .showreel {
+      position: relative;
+      margin-top: 30px;
+      padding: 10px;
+      border-radius: 38px;
+      border: 1px solid rgba(255,255,255,.16);
+      background:
+        linear-gradient(145deg, rgba(255,255,255,.18), rgba(255,255,255,.04) 30%, rgba(0,0,0,.72));
+      box-shadow: var(--shadow), inset 0 0 0 2px rgba(0,0,0,.48);
+    }
+
+    .showreel video {
+      width: 100%;
+      border-radius: 29px;
+      background: #0b0d18;
+    }
+
+    .video-note {
+      margin: 12px 4px 2px;
+      color: var(--faint);
+      font-size: 12px;
+      text-align: center;
+    }
+
+    .section-head {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: clamp(29px, 8vw, 35px);
+      line-height: 1.14;
+      letter-spacing: -.052em;
+      font-weight: 900;
+    }
+
+    .section-lead {
+      margin: 16px auto 0;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.82;
+    }
+
+    .timeline {
+      position: relative;
+      display: grid;
+      gap: 22px;
+    }
+
+    .timeline::before {
+      content: "";
+      position: absolute;
+      left: 27px;
+      top: 28px;
+      bottom: 28px;
+      width: 1px;
+      background: linear-gradient(180deg, rgba(215,255,63,.42), rgba(124,92,255,.34), transparent);
+    }
+
+    .story-card {
+      position: relative;
+      padding: 26px 20px 22px;
+      border-radius: var(--radius-xl);
+      border: 1px solid var(--line);
+      background:
+        radial-gradient(circle at 50% 0%, rgba(124,92,255,.16), transparent 46%),
+        linear-gradient(145deg, rgba(255,255,255,.085), rgba(255,255,255,.035));
+      box-shadow: 0 20px 58px rgba(0,0,0,.28);
+      text-align: center;
+      overflow: hidden;
+    }
+
+    .story-index {
+      width: 54px;
+      height: 54px;
+      margin: 0 auto 16px;
+      display: grid;
+      place-items: center;
+      border-radius: 18px;
+      font-family: var(--font-num);
+      font-size: 21px;
+      font-weight: 700;
+      color: var(--lime);
+      background: rgba(215,255,63,.09);
+      border: 1px solid rgba(215,255,63,.22);
+      box-shadow: 0 0 26px rgba(124,92,255,.16);
+    }
+
+    .story-card h3 {
+      margin: 0 0 12px;
+      font-size: 23px;
+      line-height: 1.24;
+      letter-spacing: -.04em;
+      font-weight: 900;
+    }
+
+    .story-card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14.5px;
+      line-height: 1.82;
+    }
+
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 18px;
+    }
+
+    .tag {
+      padding: 7px 11px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,.11);
+      background: rgba(255,255,255,.055);
+      color: rgba(255,255,255,.76);
+      font-size: 12px;
+    }
+
+    .phone-shot {
+      position: relative;
+      width: min(248px, 72%);
+      margin: 24px auto 0;
+      padding: 8px;
+      border-radius: 38px;
+      border: 1px solid rgba(255,255,255,.16);
+      background: linear-gradient(145deg, rgba(255,255,255,.18), rgba(255,255,255,.04), rgba(0,0,0,.68));
+      box-shadow: 0 26px 60px rgba(0,0,0,.42);
+      transform: rotate(-1.5deg);
+    }
+
+    .story-card:nth-child(even) .phone-shot { transform: rotate(1.5deg); }
+
+    .phone-shot img {
+      width: 100%;
+      border-radius: 30px;
+      background: #0b0d18;
+    }
+
+    .quote {
+      margin: 18px auto 0;
+      max-width: 310px;
+      padding: 14px 16px;
+      border-radius: 20px;
+      border: 1px solid rgba(255,255,255,.11);
+      background: rgba(8,10,22,.58);
+      color: rgba(255,255,255,.78);
+      font-size: 13.5px;
+      line-height: 1.7;
+    }
+
+    .snap-scroll {
+      display: flex;
+      gap: 14px;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      margin: 26px -18px 0;
+      padding: 4px 18px 10px;
+      scrollbar-width: none;
+    }
+    .snap-scroll::-webkit-scrollbar { display: none; }
+
+    .poster-card, .merch-card {
+      flex: 0 0 82%;
+      scroll-snap-align: center;
+      overflow: hidden;
+      border-radius: var(--radius-xl);
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,.055);
+      box-shadow: 0 20px 58px rgba(0,0,0,.3);
+    }
+
+    .poster-card img, .merch-card img {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      object-fit: cover;
+    }
+
+    .caption { padding: 18px 19px 21px; }
+    .caption h4 { margin: 0 0 6px; font-size: 19px; letter-spacing: -.025em; }
+    .caption p { margin: 0; color: var(--muted); font-size: 13.5px; line-height: 1.72; }
+
+    .mini-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .mini-card {
+      min-height: 154px;
+      padding: 18px 16px;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--line);
+      background: linear-gradient(145deg, rgba(255,255,255,.08), rgba(255,255,255,.035));
+    }
+
+    .ico {
+      width: 36px;
+      height: 36px;
+      display: grid;
+      place-items: center;
+      border-radius: 12px;
+      margin-bottom: 14px;
+      color: var(--lime);
+      background: rgba(215,255,63,.1);
+      border: 1px solid rgba(215,255,63,.2);
+      font-family: var(--font-num);
+      font-weight: 700;
+      font-size: 13px;
+    }
+
+    .mini-card strong { display: block; margin-bottom: 7px; font-size: 15.5px; }
+    .mini-card span { color: var(--muted); font-size: 12.5px; line-height: 1.65; }
+
+    .panel {
+      padding: 24px 20px;
+      border-radius: var(--radius-xl);
+      border: 1px solid var(--line);
+      background:
+        radial-gradient(circle at 90% 0%, rgba(124,92,255,.22), transparent 44%),
+        rgba(255,255,255,.06);
+      box-shadow: var(--shadow);
+    }
+
+    .panel h3 { margin: 0; font-size: 23px; letter-spacing: -.04em; }
+    .panel > p { margin: 12px 0 0; color: var(--muted); font-size: 14px; line-height: 1.8; }
+
+    .swatches {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin: 22px 0;
+    }
+
+    .swatch {
+      overflow: hidden;
+      border-radius: 17px;
+      border: 1px solid rgba(255,255,255,.1);
+      background: rgba(0,0,0,.2);
+    }
+    .color { height: 68px; }
+    .swatch div:last-child { padding: 10px 11px; }
+    .swatch b { display: block; font-size: 12px; }
+    .swatch span { color: var(--faint); font-family: var(--font-num); font-size: 11px; }
+
+    .type-list { display: grid; gap: 13px; }
+    .type-row {
+      padding-top: 13px;
+      border-top: 1px solid rgba(255,255,255,.09);
+      color: var(--faint);
+      font-size: 12.5px;
+      line-height: 1.6;
+    }
+    .type-display {
+      padding-top: 0 !important;
+      border-top: 0 !important;
+      color: var(--text);
+      font-size: 29px;
+      font-weight: 900;
+      letter-spacing: -.055em;
+    }
+
+    .visual-shot {
+      margin-top: 16px;
+      overflow: hidden;
+      border-radius: var(--radius-xl);
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow);
+    }
+
+    .character {
+      padding: 20px;
+      border-radius: 34px;
+      border: 1px solid rgba(255,255,255,.13);
+      background:
+        radial-gradient(circle at 12% 12%, rgba(124,92,255,.28), transparent 40%),
+        linear-gradient(145deg, rgba(255,255,255,.08), rgba(255,255,255,.035));
+      box-shadow: var(--shadow);
+    }
+
+    .character img {
+      width: 100%;
+      border-radius: 25px;
+      border: 1px solid var(--line);
+    }
+
+    .character-copy { padding: 22px 4px 4px; text-align: center; }
+    .character h3 { margin: 0 0 13px; font-size: 25px; line-height: 1.25; letter-spacing: -.045em; }
+    .character p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.82; }
+
+    .notice {
+      margin-top: 18px;
+      padding: 14px 15px;
+      border-radius: 18px;
+      background: rgba(215,255,63,.07);
+      border: 1px solid rgba(215,255,63,.18);
+      color: rgba(255,255,255,.72);
+      font-size: 12.5px;
+      line-height: 1.72;
+      text-align: left;
+    }
+
+    .merch-scroll { margin-top: 24px; }
+    .merch-card .cap {
+      padding: 17px 18px 20px;
+    }
+    .merch-card h4 { margin: 0 0 5px; font-size: 18px; }
+    .merch-card p { margin: 0; color: var(--muted); font-size: 13px; }
+
+    .cta-panel {
+      margin-top: 58px;
+      padding: 40px 22px 34px;
+      text-align: center;
+      border-radius: 38px;
+      border: 1px solid rgba(255,255,255,.14);
+      background:
+        radial-gradient(circle at 50% 0%, rgba(124,92,255,.34), transparent 46%),
+        radial-gradient(circle at 50% 100%, rgba(215,255,63,.11), transparent 42%),
+        rgba(255,255,255,.055);
+      box-shadow: var(--shadow);
+    }
+
+    .cta-panel h2 {
+      margin: 0;
+      font-size: 32px;
+      line-height: 1.1;
+      letter-spacing: -.055em;
+      font-weight: 900;
+    }
+
+    .cta-panel p {
+      margin: 17px 0 0;
+      color: var(--muted);
+      font-size: 14.5px;
+      line-height: 1.82;
+    }
+
+    .cta-actions { display: grid; gap: 11px; margin-top: 26px; }
+
+    footer {
+      padding: 34px 4px 0;
+      color: var(--faint);
+      font-size: 11.5px;
+      line-height: 1.75;
+      text-align: center;
+    }
+    footer span { display: block; margin-top: 8px; }
+
+    .dock {
+      position: fixed;
+      left: 50%;
+      bottom: 0;
+      transform: translateX(-50%);
+      z-index: 110;
+      width: min(100%, 480px);
+      padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+      display: grid;
+      grid-template-columns: 1.35fr .85fr;
+      gap: 10px;
+      background: linear-gradient(180deg, transparent, rgba(5,6,14,.88) 28%, rgba(5,6,14,.96));
+      backdrop-filter: blur(18px);
+    }
+
+    .dock .btn { min-height: 50px; font-size: 14px; }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity .68s ease, transform .68s ease;
+    }
+    .reveal.in { opacity: 1; transform: none; }
+
+    @media (min-width: 720px) {
+      body { padding: 22px 0; }
+      .column {
+        min-height: calc(100svh - 44px);
+        border-radius: 38px;
+        overflow: hidden;
+      }
+      .topbar { top: 22px; width: calc(100% - 2px); }
+      .dock { bottom: 22px; border-radius: 0 0 38px 38px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+      .reveal { opacity: 1; transform: none; }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="progress" id="progress"></div>
+
+  <div class="column">
+    <nav class="topbar">
+      <a class="brand" href="#top" aria-label="返回顶部">
+        <span class="brand-mark">V</span>
+        <span>瓦赛中心</span>
+      </a>
+      <a class="top-cta" href="https://4m5t6435qrw5w.doubao.link/app/app_17mxt4xyd23/#m01" target="_blank" rel="noreferrer">打开原型</a>
+    </nav>
+
+    <main>
+      <!-- ===== HERO ===== -->
+      <header class="hero" id="top">
+        <p class="eyebrow reveal">MOBILE CASE STORY</p>
+        <h1 class="reveal">把一整场比赛，<br /><span class="grad">放在同一种节奏里。</span></h1>
+        <p class="hero-desc reveal">
+          围绕赛程、赛前判断、提醒偏好、防剧透复盘和赛后讨论，把电竞观众在比赛日不同时间点真正需要的内容接成一条完整路径。
+        </p>
+
+        <div class="hero-actions reveal">
+          <a class="btn btn-primary" href="https://4m5t6435qrw5w.doubao.link/app/app_17mxt4xyd23/#m01" target="_blank" rel="noreferrer">体验移动端原型</a>
+          <a class="btn btn-ghost" href="https://4m5t6435qrw5w.doubao.link/app/app_17mxszkwaj1" target="_blank" rel="noreferrer">查看 PC 端版本</a>
+        </div>
+
+        <div class="meta-scroll" aria-label="项目标签">
+          <span class="pill">430 × 932 Mobile</span>
+          <span class="pill">高保真交互原型</span>
+          <span class="pill">本地状态持久化</span>
+          <span class="pill">毛玻璃视觉体系</span>
+        </div>
+
+        <div class="showreel reveal">
+          <video
+            src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Jv30bCQmRouKXcxNiZDcYb7Hn4e"
+            poster="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/PBJnb5QX8oohqmxHThmcobtgnIf"
+            controls
+            playsinline
+            preload="metadata"
+            aria-label="瓦赛中心移动端宣传视频">
+          </video>
+          <div class="video-note">22 秒界面动效预览 · 无声版，可自行配乐</div>
+        </div>
+      </header>
+
+      <!-- ===== STORY ===== -->
+      <section id="story">
+        <div class="section-head reveal">
+          <p class="eyebrow">MATCHDAY PATH</p>
+          <h2 class="section-title">顺着比赛日，而不是功能列表往下做。</h2>
+          <p class="section-lead">从“几点打”到“谁可能赢”，再到“先别告诉我比分”和“这波谁打得好”，每个页面都对应一个具体时刻。</p>
+        </div>
+
+        <div class="timeline">
+          <article class="story-card reveal">
+            <div class="story-index">01</div>
+            <h3>先知道什么时候看</h3>
+            <p>日期、关注战队、下一场焦点战和首轮赛程放在同一条时间线里。荧光黄绿只留给最需要行动的主卡。</p>
+            <div class="tags">
+              <span class="tag">赛程日历</span>
+              <span class="tag">只看关注</span>
+              <span class="tag">预约提醒</span>
+            </div>
+            <div class="phone-shot">
+              <img src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/PBJnb5QX8oohqmxHThmcobtgnIf" alt="瓦赛中心赛程首页" />
+            </div>
+            <div class="quote">“我只关心我关注的队，别让我从所有比赛里捞。”</div>
+          </article>
+
+          <article class="story-card reveal">
+            <div class="story-index">02</div>
+            <h3>赛前快速建立判断</h3>
+            <p>胜率预测、地图池倾向、关键对位和看点整理成可快速扫读的卡片，帮观众在开赛前进入讨论状态。</p>
+            <div class="tags">
+              <span class="tag">胜率预测</span>
+              <span class="tag">地图分析</span>
+              <span class="tag">首发与看点</span>
+            </div>
+            <div class="phone-shot">
+              <img src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/D6DRb5Oo0oQMSMxABxxcjJHonvf" alt="赛前前瞻页面" />
+            </div>
+            <div class="quote">“开赛前五分钟，我想快速知道这场有什么好看的。”</div>
+          </article>
+
+          <article class="story-card reveal">
+            <div class="story-index">03</div>
+            <h3>提醒应该有分寸</h3>
+            <p>特别关注、比分推送、转会动态、夜间免打扰和仅 Wi-Fi 加载放进同一组偏好，让用户决定什么值得打断自己。</p>
+            <div class="tags">
+              <span class="tag">特别关注</span>
+              <span class="tag">推送粒度</span>
+              <span class="tag">免打扰与省流</span>
+            </div>
+            <div class="phone-shot">
+              <img src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/QfoWb7Lq7ohuFQxEu8Sc96vCnFh" alt="推送偏好设置页面" />
+            </div>
+          </article>
+
+          <article class="story-card reveal">
+            <div class="story-index">04</div>
+            <h3>错过直播时先保留悬念</h3>
+            <p>赛后战报默认尊重防剧透设置，把比分和关键内容折叠；准备好后再手动揭晓 MVP、地图进程和选手评分。</p>
+            <div class="tags">
+              <span class="tag">防剧透折叠</span>
+              <span class="tag">手动揭晓</span>
+              <span class="tag">赛后复盘</span>
+            </div>
+            <div class="phone-shot">
+              <img src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/W9V9bXZF8otUv5xDcJ6certxnke" alt="防剧透赛后战报" />
+            </div>
+            <div class="quote">“我想自己看回放，不想打开 App 就被比分击中。”</div>
+          </article>
+
+          <article class="story-card reveal">
+            <div class="story-index">05</div>
+            <h3>赛后讨论继续发生</h3>
+            <p>话题广场把转会、战术复盘、寻人组队和赛后讨论聚到一起，让社区成为观赛路径的自然延续。</p>
+            <div class="tags">
+              <span class="tag">话题广场</span>
+              <span class="tag">发帖与评论</span>
+              <span class="tag">我的帖子</span>
+            </div>
+            <div class="phone-shot">
+              <img src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Hr9UbOubfoemYoxvRjvcEsRAnrf" alt="社区话题广场" />
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- ===== FEATURE POSTERS ===== -->
+      <section id="features">
+        <div class="section-head reveal">
+          <p class="eyebrow">CONNECTED MODULES</p>
+          <h2 class="section-title">模块之间是下一步，而不是孤立入口。</h2>
+          <p class="section-lead">关注、提醒、防剧透、发帖和偏好设置都可以实际操作，并保存在本地。</p>
+        </div>
+
+        <div class="snap-scroll">
+          <article class="poster-card reveal">
+            <img src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/K2aubYdoKo2LE7xLnCYc4GgwnzN" alt="赛前前瞻功能海报" />
+            <div class="caption">
+              <h4>赛前前瞻</h4>
+              <p>胜率、地图池、关键对位与看点集中呈现。</p>
+            </div>
+          </article>
+          <article class="poster-card reveal">
+            <img src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/EMvObmpWVoQSUPxNsG8csxkXnbc" alt="赛后战报功能海报" />
+            <div class="caption">
+              <h4>防剧透战报</h4>
+              <p>先保护观看节奏，再进入比分、MVP 和回合细节。</p>
+            </div>
+          </article>
+          <article class="poster-card reveal">
+            <img src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/WeMSbr2b9ootcBxILuQclXNDnkf" alt="社区话题功能海报" />
+            <div class="caption">
+              <h4>话题社区</h4>
+              <p>让赛后讨论、转会猜测和组队信息有清晰入口。</p>
+            </div>
+          </article>
+        </div>
+
+        <div class="mini-grid">
+          <div class="mini-card reveal">
+            <div class="ico">D1</div>
+            <strong>选手与战队数据</strong>
+            <span>历史比赛、特工池、地图胜率和职业时间线。</span>
+          </div>
+          <div class="mini-card reveal">
+            <div class="ico">D2</div>
+            <strong>模拟直播与消息</strong>
+            <span>覆盖赛中实时感、系统通知和搜索跳转。</span>
+          </div>
+          <div class="mini-card reveal">
+            <div class="ico">D3</div>
+            <strong>移动 / PC 双端</strong>
+            <span>同一套数据结构，适配浮层导航与宽屏网格。</span>
+          </div>
+          <div class="mini-card reveal">
+            <div class="ico">D4</div>
+            <strong>本地可交互状态</strong>
+            <span>关注、帖子、评论、推送和防剧透选择均可保存。</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== SYSTEM ===== -->
+      <section id="system">
+        <div class="section-head reveal">
+          <p class="eyebrow">VISUAL LANGUAGE</p>
+          <h2 class="section-title">只让关键行动发光。</h2>
+        </div>
+
+        <div class="panel reveal">
+          <h3>色彩职责</h3>
+          <p>紫蓝承担氛围与选中状态，荧光黄绿只给主行动、焦点战和关键数据，避免所有模块争抢注意力。</p>
+
+          <div class="swatches">
+            <div class="swatch">
+              <div class="color" style="background:#070812;"></div>
+              <div><b>Background</b><span>#070812</span></div>
+            </div>
+            <div class="swatch">
+              <div class="color" style="background:#11132a;"></div>
+              <div><b>Surface</b><span>#11132A</span></div>
+            </div>
+            <div class="swatch">
+              <div class="color" style="background:#7c5cff;"></div>
+              <div><b>Violet</b><span>#7C5CFF</span></div>
+            </div>
+            <div class="swatch">
+              <div class="color" style="background:#d7ff3f;"></div>
+              <div><b>Lime</b><span>#D7FF3F</span></div>
+            </div>
+          </div>
+
+          <div class="type-list">
+            <div class="type-display">赛程 / 比分 / 胜率</div>
+            <div class="type-row">标题：Noto Sans SC 900，紧凑字距</div>
+            <div class="type-row">数字：Space Grotesk / Bahnschrift，强对比</div>
+            <div class="type-row">材质：毛玻璃卡片、柔和光晕、细发丝边框与克制 3D 倾斜</div>
+          </div>
+        </div>
+
+        <div class="visual-shot reveal">
+          <img src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/UcxTbuRLXoQu2NxbNFvc7unwnQd" alt="瓦赛中心视觉总览" />
+        </div>
+      </section>
+
+      <!-- ===== CHARACTER ===== -->
+      <section id="character">
+        <div class="character reveal">
+          <img src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/K5WUbaBLKoZez7xGzfPcMPkOnFg" alt="虚构概念选手 KIRA-07" />
+          <div class="character-copy">
+            <p class="eyebrow">ORIGINAL CHARACTER</p>
+            <h3>用虚构选手建立代言感</h3>
+            <p>KIRA-07 是为练习项目创建的原创角色，队服、ID、图形和赛场氛围均为概念设计，避免把真实选手身份误当成已授权合作。</p>
+            <div class="notice">
+              个人作品集演示不等于取得选手、俱乐部、赛事方或游戏版权方授权。公开发布或商用前，需要替换为授权素材、原创角色或不含肖像的数据视觉。
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== MERCH ===== -->
+      <section id="merch">
+        <div class="section-head reveal">
+          <p class="eyebrow">BRAND EXTENSION</p>
+          <h2 class="section-title">从屏幕里的 V 形符号，延伸到周边。</h2>
+          <p class="section-lead">覆盖服饰、桌垫、钥匙扣、徽章、包袋与桌面生活物件；当前为概念效果展示，不是可直接投产的刀模或印刷文件。</p>
+        </div>
+
+        <div class="snap-scroll merch-scroll">
+          <article class="merch-card reveal">
+            <img src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Gbo6bWQjLozpJtxzMXocRP4gnTh" alt="服饰系列" />
+            <div class="cap">
+              <h4>服饰系列</h4>
+              <p>三色短袖、卫衣与教练夹克概念。</p>
+            </div>
+          </article>
+          <article class="merch-card reveal">
+            <img src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/FxRebYX3PoChICxOlUYcq7wynnb" alt="桌垫系列" />
+            <div class="cap">
+              <h4>桌垫系列</h4>
+              <p>深色、冰蓝与浅银灰三种桌面配色。</p>
+            </div>
+          </article>
+          <article class="merch-card reveal">
+            <img src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/DRXhb3XFloYv5SxBsuHchMbinTg" alt="挂件徽章系列" />
+            <div class="cap">
+              <h4>挂件与徽章</h4>
+              <p>亚克力钥匙扣、珐琅徽章、贴纸和支架。</p>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- ===== CTA ===== -->
+      <section id="prototype">
+        <div class="cta-panel reveal">
+          <p class="eyebrow">INTERACTIVE PROTOTYPE</p>
+          <h2>比起看截图，更适合直接点一遍。</h2>
+          <p>从赛程进入赛前前瞻，设置关注与推送偏好，查看防剧透战报，再到话题广场发帖讨论。</p>
+          <div class="cta-actions">
+            <a class="btn btn-primary" href="https://4m5t6435qrw5w.doubao.link/app/app_17mxt4xyd23/#m01" target="_blank" rel="noreferrer">打开移动端原型</a>
+            <a class="btn btn-ghost" href="https://4m5t6435qrw5w.doubao.link/app/app_17mxszkwaj1" target="_blank" rel="noreferrer">打开 PC 端原型</a>
+          </div>
+        </div>
+      </section>
+
+      <footer>
+        <span>瓦赛中心 · 电竞观赛体验概念设计</span>
+        <span>个人学习与作品集演示，非官方产品；赛程、比分、选手资料与互动数据均为原型演示内容。</span>
+        <span>相关游戏、赛事、战队标识及真实选手素材权利归原权利人所有；公开发布或商业使用前需完成授权确认或素材替换。</span>
+      </footer>
+    </main>
+  </div>
+
+  <div class="dock">
+    <a class="btn btn-primary" href="https://4m5t6435qrw5w.doubao.link/app/app_17mxt4xyd23/#m01" target="_blank" rel="noreferrer">体验移动原型</a>
+    <a class="btn btn-ghost" href="https://4m5t6435qrw5w.doubao.link/app/app_17mxszkwaj1" target="_blank" rel="noreferrer">PC 端</a>
+  </div>
+
+  <script>
+    const progress = document.getElementById('progress');
+    const revealEls = document.querySelectorAll('.reveal');
+
+    const onScroll = () => {
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      progress.style.width = `${max > 0 ? (window.scrollY / max) * 100 : 0}%`;
+    };
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+
+    if ('IntersectionObserver' in window) {
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('in');
+            observer.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.1, rootMargin: '0px 0px -28px 0px' });
+
+      revealEls.forEach((el) => observer.observe(el));
+    } else {
+      revealEls.forEach((el) => el.classList.add('in'));
+    }
+  </script>
+</body>
+</html>
